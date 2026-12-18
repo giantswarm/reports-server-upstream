@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/kyverno/reports-server/pkg/api"
 	generatedopenapi "github.com/kyverno/reports-server/pkg/api/generated/openapi"
@@ -53,9 +54,13 @@ type Options struct {
 	// apiservice install config
 	ServiceName           string
 	ServiceNamespace      string
+	ClusterRoleName       string
 	StoreReports          bool
 	StoreEphemeralReports bool
 	StoreOpenreports      bool
+
+	// reconciler config
+	APIServiceReconcileInterval time.Duration
 
 	// Only to be used to for testing
 	DisableAuthForTesting bool
@@ -89,10 +94,12 @@ func (o *Options) Flags() (fs flag.NamedFlagSets) {
 	msfs.StringVar(&o.DBSSLCert, "dbsslcert", "", "Path to database ssl cert.")
 	msfs.StringVar(&o.ServiceName, "servicename", "", "Name of the service targeted by the APIService.")
 	msfs.StringVar(&o.ServiceNamespace, "servicens", "", "Namespace of the service targeted by the APIService.")
+	msfs.StringVar(&o.ClusterRoleName, "clusterrolename", "reports-server", "Name of the chart's ClusterRole used as OwnerReference anchor for managed APIServices. Defaults to the chart's release fullname; set to empty string to create APIServices without an owner (legacy behavior).")
 	msfs.BoolVar(&o.StoreReports, "storereports", true, "Whether or not to store and manage Policy Reports.")
 	msfs.BoolVar(&o.StoreOpenreports, "storeopenreports", true, "Whether or not to store and manage Open Reports.")
 	msfs.BoolVar(&o.StoreEphemeralReports, "storeephemeralreports", true, "Whether or not to store and manage Ephemeral Reports.")
 	msfs.BoolVar(&o.SkipMigration, "skipmigration", false, "Skip database migration on startup.")
+	msfs.DurationVar(&o.APIServiceReconcileInterval, "apiservicereconcileinterval", 10*time.Second, "Interval between APIService reconciliation runs.")
 
 	o.SecureServing.AddFlags(fs.FlagSet("apiserver secure serving"))
 	o.Authentication.AddFlags(fs.FlagSet("apiserver authentication"))

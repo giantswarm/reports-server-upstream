@@ -1,7 +1,7 @@
 package server
 
 import (
-	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	apiregistrationv1 "k8s.io/kube-aggregator/pkg/apis/apiregistration/v1"
 )
 
@@ -14,14 +14,19 @@ type APIServices struct {
 	StoreOpenreports      bool
 }
 
-func BuildApiServices(serviceName string, serviceNamespace string) APIServices {
+func BuildApiServices(serviceName string, serviceNamespace string, ownerRef *metav1.OwnerReference) APIServices {
+	var ownerRefs []metav1.OwnerReference
+	if ownerRef != nil {
+		ownerRefs = []metav1.OwnerReference{*ownerRef}
+	}
 	return APIServices{
 		wgpolicyApiService: apiregistrationv1.APIService{
-			ObjectMeta: v1.ObjectMeta{
+			ObjectMeta: metav1.ObjectMeta{
 				Name: "v1alpha2.wgpolicyk8s.io",
 				Labels: map[string]string{
 					"app.kubernetes.io/managed-by": serviceName,
 				},
+				OwnerReferences: ownerRefs,
 			},
 			Spec: apiregistrationv1.APIServiceSpec{
 				Group:                 "wgpolicyk8s.io",
@@ -36,11 +41,12 @@ func BuildApiServices(serviceName string, serviceNamespace string) APIServices {
 			},
 		},
 		openreportsApiService: apiregistrationv1.APIService{
-			ObjectMeta: v1.ObjectMeta{
+			ObjectMeta: metav1.ObjectMeta{
 				Name: "v1alpha1.openreports.io",
 				Labels: map[string]string{
 					"app.kubernetes.io/managed-by": serviceName,
 				},
+				OwnerReferences: ownerRefs,
 			},
 			Spec: apiregistrationv1.APIServiceSpec{
 				Group:                 "openreports.io",
@@ -55,11 +61,12 @@ func BuildApiServices(serviceName string, serviceNamespace string) APIServices {
 			},
 		},
 		v1ReportsApiService: apiregistrationv1.APIService{
-			ObjectMeta: v1.ObjectMeta{
+			ObjectMeta: metav1.ObjectMeta{
 				Name: "v1.reports.kyverno.io",
 				Labels: map[string]string{
 					"app.kubernetes.io/managed-by": serviceName,
 				},
+				OwnerReferences: ownerRefs,
 			},
 			Spec: apiregistrationv1.APIServiceSpec{
 				Group:                 "reports.kyverno.io",
